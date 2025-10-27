@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    command: ["--bind_ip_all"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    env_file:
+      - backend.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+    working_dir: /app
+    # Montamos el código para desarrollo en vivo
+    volumes:
+      - ./backend:/app
+    # 👉 Instala deps en el volumen montado y luego arranca
+    command: sh -lc "npm ci || npm install; node server.js"
+
+volumes:
+  mongo-data:
+

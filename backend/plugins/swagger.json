@@ -1,0 +1,656 @@
+openapi: 3.0.3
+info:
+  title: LapaLapa API
+  version: 1.1.0
+  description: API descriptiva de entidades y métodos. Todos los IDs serán vistos como IDs convertidos a base62
+
+paths:
+  /payment:
+    get:
+      summary: "Obtener el ID de la sesión de pago"
+      tags:
+        - Payment
+      responses:
+        '200':
+          description: 'ID obtenido correctamente'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSession"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+  /user:
+    get:
+      summary: "Obtener el ID de un usuario"
+      tags: 
+        - Users
+      responses:
+        '200':
+          description: "ID obtenido correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        '500':
+          description: "Error interno del servidor"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /branches:
+    get:
+      summary: "Obtener todas las sucursales"
+      tags:
+        - Branches
+      responses:
+        '200':
+          description: "Sucursales obtenidas correctamente"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+        '500':
+          description: "Error interno del servidor"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /branches/{X-Branch-Id}:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/X-Branch-Id'
+      summary: "Obtener una sucursal por su ID"
+      tags:
+        - Branches
+      responses:
+        '200':
+          description: "Sucursal obtenida correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /branches/{X-Branch-Id}/products:
+    get:
+      summary: "Obtener todos los productos de una sucursal"
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/X-Branch-Id'
+      responses:
+        '200':
+          description: "La búsqueda fue exitosa"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      summary: "Mandar un cuerpo de filtros especificos para obtener un producto"
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/X-Branch-Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: "Filtrar por categoría del producto"
+                priceMin:
+                  type: number
+                  format: BigDecimal
+                priceMax:
+                  type: number
+                  format: BigDecimal
+
+      responses:
+        '200':
+          description: "Productos filtrados obtenidos correctamente"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /branches/{X-Branch-Id}/products/{X-Product-Id}:
+    get:
+      summary: "Obtener un producto específico de una sucursal especifica"
+      tags:
+        - Products
+      parameters:
+        - $ref: "#/components/parameters/X-Branch-Id"
+        - $ref: "#/components/parameters/X-Product-Id"
+      responses:
+        '200':
+          description: "Producto obtenido correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /cart/user/{X-User-Id}:
+    get:
+      summary: "Obtener el carrito del usuario actual"
+      tags:
+        - Cart
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+      responses:
+        '200':
+          description: "Carrito obtenido correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingCart"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: "Agregar un producto al carrito"
+      tags:
+        - Cart
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+      responses:
+        '200':
+          description: "Producto agregado correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingCart"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /cart/user/X-User-Id/items/X-Product-Id:
+    parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+        - $ref: "#/components/parameters/X-Product-Id"
+    patch:
+      summary: "Actualizar cantidad o ingredientes de un producto en el carrito"
+      tags:
+        - Cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  description: "Cantidad actual del producto en el carrito"
+                selectedIngredients:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Ingredient"
+                  description: "Lista de ingredientes seleccionados del producto"
+      responses:
+        "200":
+          description: "Producto actualizado correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingCart"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+        - $ref: "#/components/parameters/X-Product-Id"
+      summary: "Eliminar un producto del carrito"
+      tags: 
+        - Cart
+      responses:
+        "200":
+          description: "Producto eliminado correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingCart"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /cart/{X-User-Id}/payment/{X-PaymentSession-Id}/checkout:
+    post:
+      summary: "Iniciar proceso de pago con OpenPay"
+      tags:
+        - Payments
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+        - $ref: "#/components/parameters/X-PaymentSession-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentMethod:
+                  type: string
+                  enum: ["card", "bank_transfer"]
+                  description: "Método de pago seleccionado por el usuario"
+      responses:
+        '201':
+          description: "Sesión de pago creada correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSession"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /user/{X-User-Id}/orders:
+    get:
+      summary: "Obtener todas las órdenes del usuario"
+      tags:
+        - Orders
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+      responses:
+        '200':
+          description: "Lista de órdenes del usuario"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+  /cart/{X-Cart-Id}/orders:
+    post:
+      summary: "Crear una nueva orden a partir del carrito"
+      tags:
+        - Orders
+      parameters:
+        - $ref: "#/components/parameters/X-Cart-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+                $ref: "#/components/schemas/Order"
+      responses:
+        '201':
+          description: "Orden creada exitosamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{X-Order-Id}/user/{X-User-Id}:
+    get:
+      summary: "Obtener una orden específica del usuario"
+      tags:
+        - Orders
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+        - $ref: "#/components/parameters/X-Order-Id"
+      responses:
+        '200':
+          description: "Orden obtenida correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+
+  /user/{X-User-Id}/history:
+    get:
+      summary: "Obtener el historial de movimientos del usuario"
+      tags:
+        - MovementHistory
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+      responses:
+        '200':
+          description: "Historial de órdenes obtenido correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovementHistory"
+        default:
+          description: "Error inésperado"
+          content:
+            aplication/json:
+              schema:
+               $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: "Agregar una orden al historial"
+      tags:
+        - MovementHistory
+      parameters:
+        - $ref: "#/components/parameters/X-User-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+                $ref: "#/components/schemas/Order"
+      responses:
+        '200':
+          description: "La orden se agregó correctamente"
+
+components:
+  parameters:
+    X-User-Id:
+      name: X-User-Id
+      in: path
+      required: true
+      description: "Id del usuario"
+      schema:
+        type: string
+    X-Branch-Id:
+      name: X-Branch-Id
+      in: path
+      required: true
+      description: "Id de la sucursal"
+      schema:
+        type: string
+    X-Product-Id:
+      name: X-Product-Id
+      in: path
+      required: true
+      description: "Id del producto"
+      schema:
+        type: string
+    X-Cart-Id:
+      name: X-Cart-Id
+      in: path
+      required: true
+      description: "Id del carrito"
+      schema:
+        type: string
+    X-Order-Id:
+      name: X-Order-Id
+      in: path
+      required: true
+      description: "Id de la orden"
+      schema:
+        type: string
+    X-PaymentSession-Id:
+      name: X-PaymentSession-Id
+      in: path
+      required: true
+      description: "Id de la sesión de pago"
+      schema:
+        type: string
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "ID del usuario"
+          
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: number
+          format: integer
+          example: 404
+        message:
+          type: string
+          example: "Sucursal no encontrada"
+        details:
+          type: string
+          example: "No se encontró una sucursal con el ID proporcionado"
+
+    Branch:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "ID de la sucursal"
+        name:
+          type: string
+          description: "Nombre de la sucursal"
+        location:
+          type: string
+          description: "Dirección de la sucursal"
+        phone:
+          type: string
+          description: "Teléfono de la sucursal"
+        isActive:
+          type: boolean
+          description: "Disponibilidad de la sucursal"
+
+    Ingredient:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "Nombre del ingrediente"
+        isAvailable:
+          type: boolean
+          description: "Indica si es ingrediente está disponible en la sucursal"
+        isActive:
+          type: boolean
+          description: "Indica si el ingrediente está activo en el producto del usuario"
+        quantity:
+          type: number
+          format: integer
+          minimum: 0
+          description: "Cantidad del ingrediente presente en el producto"
+        priceModifier:
+          type: number
+          format: BigDecimal
+          minimum: 0
+          description: "Costo extra por unidad de ingrediente presente en el producto"
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "ID del producto"
+        name:
+          type: string
+          description: "Nombre del producto"
+        description:
+          type: string
+          description: "Descripción del producto"
+        price:
+          type: number
+          format: float
+          description: "Precio del producto"
+        image:
+          type: string
+          description: "URL de la imagen"
+        available:
+          type: boolean
+          description: "Indica si está disponible en la sucursal"
+        ingredients:
+          type: array
+          description: "Lista de ingredientes que contiene un producto"
+          items:
+            $ref: "#/components/schemas/Ingredient"
+
+    IndividualProduct:
+      type: object
+      description: "Elemento individual dentro del carrito de compras"
+      properties:
+        productId:
+          type: string
+          description: "Identificador único del producto agregado al carrito"
+        quantity:
+          type: number
+          format: integer
+          description: "Cantidad de unidades del producto"
+        selectedIngredients:
+          type: array
+          description: "Lista de ingredientes o modificaciones seleccionadas para este producto"
+          items:
+            $ref: "#/components/schemas/Ingredient"
+        unitPrice:
+          type: number
+          format: BigDecimal
+          description: "Precio unitario del producto en el momento en que se agregó al carrito"
+
+    ShoppingCart:
+      type: object
+      description: "Carrito de compras de un usuario"
+      properties:
+        id:
+          type: string
+          description: "Identificador único del carrito"
+        items:
+          type: array
+          description: "Lista de productos agregados al carrito"
+          items:
+            $ref: "#/components/schemas/IndividualProduct"
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "ID de la orden"
+        branchID:
+          type: string
+          description: "Sucursal donde se realizó la orden"
+        paymentID:
+          type: string
+          description: "Identificador del pago asociado"
+        products:
+          type: array
+          description: "Lista de productos ordenados"
+          items:
+            $ref: "#/components/schemas/Product"
+        qrCode:
+          type: string
+          description: "Código QR que contiene la información de la orden: orderID, userID, userName, branchID y createdAt."
+    
+    PaymentSession:
+      type: object
+      description: "Información de la sesión de pago generada con OpenPay"
+      properties:
+        paymentId:
+          type: string
+          description: "Identificador único de la transacción en OpenPay"
+          example: "trxn_5kO4z9"
+        checkoutUrl:
+          type: string
+          format: uri
+          description: "URL de redirección al checkout de OpenPay"
+          example: "https://sandbox-dashboard.openpay.mx/pay/checkout/12345abc"
+        amount:
+          type: number
+          format: BigDecimal
+          description: "Monto total del pago"
+          example: 345.50
+        currency:
+          type: string
+          example: "MXN"
+    
+    Filter:
+      type: object
+      description: "Filtro para búsqueda de productos"
+      properties:
+        category:
+          description: "categoria del filtro"
+          type: string
+          example: "Bebidas"
+        status:
+          description: "Estado del filtro"
+          type: boolean
+          example: "Activado/Desactivado"
+        priceMin:
+          type: number
+          format: BigDecimal
+          description: "Precio mínimo"
+          example: 50.0
+        priceMax:
+            type: number
+            format: BigDecimal
+            description: "Precio máximo"
+            example: 200.0
+            
+    MovementHistory:
+      type: object
+      properties:
+          orders:
+            type: array
+            description: "Historial de órdenes"
+            items:
+              $ref: "#/components/schemas/Order"
