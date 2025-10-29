@@ -15,7 +15,9 @@
     "@fastify/cors": "^8.5.0",
     "@ngrok/ngrok": "^1.5.1",
     "axios": "^1.11.0",
+    
     "bcrypt": "^6.0.0",
+    "qrcode": "^1.5.3",
     "dotenv": "^16.0.0",
     "fastify": "^4.0.0",
     "fastify-jwt": "^4.0.0",

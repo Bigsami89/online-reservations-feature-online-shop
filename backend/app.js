@@ -48,6 +48,8 @@ async function app(fastify, opts) {
   });
   fastify.register(import("./plugins/email-auth/index.js"));
   fastify.register(import("./plugins/reservations/index.js"));
+
+  fastify.register(import("./plugins/qr/index.js"));
 }
 
 export default fp(app);

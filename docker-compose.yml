@@ -23,7 +23,7 @@ services:
     volumes:
       - ./backend:/app
     # 👉 Instala deps en el volumen montado y luego arranca
-    command: sh -lc "npm ci || npm install; node server.js"
+    command: sh -lc "npm ci || npm install; node start.js"
 
 volumes:
   mongo-data:
